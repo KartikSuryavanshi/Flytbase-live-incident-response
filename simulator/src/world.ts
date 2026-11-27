@@ -139,6 +139,7 @@ export class World {
     for (const drone of this.drones.values()) {
       drone.tick(dt);
       out.push({ topic: t(drone.id, 'global_position'), payload: drone.globalPosition(now) });
+      out.push({ topic: t(drone.id, 'diagnostic_pulse'), payload: drone.diagnosticPulse(now) });
       out.push({ topic: t(drone.id, 'attitude'), payload: drone.attitude() });
       if (slow) {
         out.push({ topic: t(drone.id, 'heartbeat'), payload: drone.heartbeat(now) });

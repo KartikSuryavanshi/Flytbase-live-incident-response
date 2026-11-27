@@ -4,6 +4,7 @@ import type {
   BatteryPayload,
   Command,
   CommandAck,
+  DiagnosticPulsePayload,
   DroneSnapshot,
   FlightStatus,
   FlightStatusPayload,
@@ -171,6 +172,10 @@ export class Drone {
 
   heartbeat(now = Date.now()): HeartbeatPayload {
     return { connected: true, system_time: now, device_heartbeat_timestamp: now };
+  }
+
+  diagnosticPulse(now = Date.now()): DiagnosticPulsePayload {
+    return { value: Math.round(Math.sin(this.simTime * 1.3) * 1000) / 1000, at: now };
   }
 
   globalPosition(now = Date.now()): GlobalPositionPayload {

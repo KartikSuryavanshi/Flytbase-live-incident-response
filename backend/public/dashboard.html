@@ -34,12 +34,13 @@
 </head>
 <body>
 <header>
-  <h1>Cockpit Control Panel</h1>
+  <h1>Incident Control Panel</h1>
   <span id="socket" class="pill" data-testid="dash-socket">connecting</span>
   <span id="sim" class="pill" data-testid="dash-sim">sim: ?</span>
   <span id="video" class="pill" data-testid="dash-video">video: ?</span>
   <span id="faults" class="row" data-testid="dash-faults"></span>
-  <span style="margin-left:auto"><a id="app-link" href="http://localhost:4010" target="_blank" rel="noopener">Open cockpit ↗</a></span>
+  <span id="bugs" class="row" data-testid="dash-bugs"></span>
+  <span style="margin-left:auto"><a href="http://localhost:4010" target="_blank" rel="noopener">Open incident response ↗</a> · <a id="app-link" href="http://localhost:4010/cockpit" target="_blank" rel="noopener">Open cockpit ↗</a></span>
 </header>
 <main>
   <section>
@@ -103,6 +104,14 @@
     </div>
     <div class="row" style="margin-top:8px">
       <button id="f-clear" class="danger" data-testid="dash-fault-clear">Clear all faults</button>
+    </div>
+  </details>
+
+  <details class="section" data-testid="dash-bugs">
+    <summary>Injected product bugs — incident response</summary>
+    <div class="row" id="bug-buttons"></div>
+    <div class="row" style="margin-top:8px">
+      <button id="bug-clear" class="danger" data-testid="dash-bug-clear">Clear all product bugs</button>
     </div>
   </details>
 
@@ -213,6 +222,16 @@
   $('f-flicker').onclick = () => fault('video flicker', { kind: 'video-flicker', deviceId: vdev(), value: parseFloat($('f-flicker-p').value) || 5, seconds: secs('f-flicker-s') });
   $('f-clear').onclick = () => act('clear faults', 'DELETE', '/api/control/fault').then(renderFaults);
 
+  const PRODUCT_BUGS = ['duplicateJoin', 'markerDelay', 'messageDrop', 'wrongAttribution', 'silentParticipant', 'videoStale', 'freshnessMask', 'mapWrongPosition', 'telemetrySchemaCollapse', 'historyOutOfOrder', 'accessLeak', 'ackLost', 'mobileLayoutBreak'];
+  $('bug-buttons').innerHTML = PRODUCT_BUGS.map((name) =>
+    `<button data-bug="${name}" data-testid="dash-bug-${name}">${name}</button>`
+  ).join('');
+  $('bug-buttons').onclick = (e) => {
+    const b = e.target.closest('button[data-bug]'); if (!b) return;
+    act(`bug ${b.dataset.bug}`, 'POST', '/api/incidents/debug/bug', { name: b.dataset.bug, enabled: true }).then(renderBugs);
+  };
+  $('bug-clear').onclick = () => act('clear bugs', 'DELETE', '/api/incidents/debug/bug').then(renderBugs);
+
   function renderFaults(r) {
     const list = (r && r.faults) || [];
     $('faults').innerHTML = list.map((f) => {
@@ -222,6 +241,10 @@
       return `<span class="pill bad" data-testid="dash-fault-active-${f.kind}">${f.kind}${dev}${val}${left}</span>`;
     }).join('');
   }
+  function renderBugs(r) {
+    const list = (r && r.bugs) || [];
+    $('bugs').innerHTML = list.map((name) => `<span class="pill bad" data-testid="dash-bug-active-${name}">${name}</span>`).join('');
+  }
   function renderVideoDevices() {
     const sel = $('f-video-dev'); const cur = sel.value;
     sel.innerHTML = '<option value="">all</option>' + state.devices.filter((d) => d.type === 'drone').map((d) => `<option value="${d.id}">${d.name}</option>`).join('');
@@ -230,6 +253,7 @@
 
   const poll = async () => {
     try { renderFaults(await call('GET', '/api/control/fault')); } catch (e) { /* backend down; header pills say so */ }
+    try { renderBugs(await call('GET', '/api/incidents/debug/bugs')); } catch (e) { renderBugs({ bugs: [] }); }
     try {
       const h = await call('GET', '/api/health');
       setPill('sim', `sim: ${h.simulator}`, h.simulator === 'connected' ? 'ok' : 'bad');

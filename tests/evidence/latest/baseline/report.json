@@ -1,0 +1,148 @@
+{
+  "phase": "baseline-fc918839",
+  "incidentId": "fc918839-97d2-4c5b-8efa-4aa884656174",
+  "startedAt": "2026-11-27T12:20:39.988Z",
+  "checks": [
+    {
+      "name": "shell_live_socket_and_fleet",
+      "status": "pass",
+      "detail": {
+        "drones": 4,
+        "participants": 2
+      }
+    },
+    {
+      "name": "chat_delivery_and_history",
+      "status": "pass",
+      "detail": "baseline-fc918839-chat"
+    },
+    {
+      "name": "drone_request_workflow",
+      "status": "pass",
+      "detail": "e7cbd2ee-8bc9-447f-a632-db95c24ff469"
+    },
+    {
+      "name": "marker_socket_fanout",
+      "status": "pass",
+      "detail": "923d32d9-9327-42f8-a85d-0b64033f52e9"
+    },
+    {
+      "name": "message_socket_fanout",
+      "status": "pass",
+      "detail": "baseline-fc918839 socket fanout"
+    },
+    {
+      "name": "participant_roster_integrity",
+      "status": "pass",
+      "detail": 2
+    },
+    {
+      "name": "presence_heartbeat_updates_last_seen",
+      "status": "pass",
+      "detail": 1219
+    },
+    {
+      "name": "event_attribution",
+      "status": "pass",
+      "detail": 10
+    },
+    {
+      "name": "map_coordinate_integrity",
+      "status": "pass",
+      "detail": {
+        "latitude": 18.5613,
+        "longitude": 73.6944,
+        "radius": 400,
+        "label": "Incident Response Test Site",
+        "updatedAt": 1795782039593,
+        "actorId": "97c3fb96-a1df-4981-a7b5-20df833f7f3c"
+      }
+    },
+    {
+      "name": "video_feed_matches_selection",
+      "status": "pass",
+      "detail": "drone-1"
+    },
+    {
+      "name": "selection_response_under_budget",
+      "status": "pass",
+      "detail": 1828
+    },
+    {
+      "name": "telemetry_fields_are_discoverable",
+      "status": "pass",
+      "detail": "diagnostic_pulse rendered"
+    },
+    {
+      "name": "freshness_survives_telemetry_pause",
+      "status": "pass",
+      "detail": "stale then live"
+    },
+    {
+      "name": "urgent_acknowledgement_is_recorded",
+      "status": "pass",
+      "detail": "558abde6-edbc-4159-89ae-b0f57a927e1b"
+    },
+    {
+      "name": "mobile_layout_has_no_overflow",
+      "status": "pass",
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "shellLeft": 0,
+        "shellRight": 390
+      }
+    },
+    {
+      "name": "recovery_after_socket_kick",
+      "status": "pass",
+      "detail": "baseline-fc918839 after kick"
+    },
+    {
+      "name": "weak_network_fault_degrades_and_recovers",
+      "status": "pass",
+      "detail": "delayed then live"
+    },
+    {
+      "name": "accessibility_controls_have_names",
+      "status": "pass",
+      "detail": {
+        "total": 29,
+        "unnamed": []
+      }
+    },
+    {
+      "name": "security_access_boundaries",
+      "status": "pass",
+      "detail": {
+        "wrongKey": 403,
+        "wrongParticipant": 403,
+        "review": 200
+      }
+    },
+    {
+      "name": "long_running_snapshot_consistency",
+      "status": "pass",
+      "detail": {
+        "events": 19,
+        "seq": 19
+      }
+    },
+    {
+      "name": "closed_record_is_read_only_and_ordered",
+      "status": "pass",
+      "detail": {
+        "events": 20,
+        "last": 20
+      }
+    },
+    {
+      "name": "no_browser_errors",
+      "status": "pass",
+      "detail": "none"
+    }
+  ],
+  "pageErrors": [],
+  "finishedAt": "2026-11-27T12:21:30.011Z",
+  "passed": true
+}

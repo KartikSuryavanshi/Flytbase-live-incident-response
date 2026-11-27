@@ -3,13 +3,16 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import express from 'express';
-import type { Command, CommandAck } from '@cockpit/protocol';
+import { INCIDENT_EVENTS, INCIDENT_ROOM } from '@cockpit/protocol';
+import type { Command, CommandAck, IncidentAuth } from '@cockpit/protocol';
 import { controlRouter } from './control/router.js';
 import { FaultController } from './control/faults.js';
 import { SimClient } from './control/sim-client.js';
 import { VideoController } from './control/video.js';
+import { incidentRouter } from './incident/router.js';
+import { IncidentStore } from './incident/store.js';
 import { RetainedStore } from './socket/retained.js';
-import { attachSocket } from './socket/server.js';
+import { attachSocket, type SocketHub } from './socket/server.js';
 
 export interface AppOptions {
   simSharedSecret: string;
@@ -32,8 +35,15 @@ export function createApp(opts: AppOptions) {
   const startedAt = Date.now();
   let simConnected = false;
   let faults: FaultController | undefined;
+  let hub!: SocketHub;
 
-  const hub = attachSocket(httpServer, {
+  const incidents = new IncidentStore({
+    onUpdate: (room, snapshot, meta) => {
+      hub.io.of('/').to(room).emit(INCIDENT_EVENTS.STATE, snapshot, meta);
+    },
+  });
+
+  hub = attachSocket(httpServer, {
     simSharedSecret: opts.simSharedSecret,
     corsOrigin: opts.corsOrigin,
     retained,
@@ -48,6 +58,45 @@ export function createApp(opts: AppOptions) {
       simConnected = connected;
     },
     faults: () => faults,
+    onIncidentJoin: (socket, auth) => {
+      try {
+        const record = incidents.authorize(auth);
+        const previous = socket.data.incidentAuth as IncidentAuth | undefined;
+        if (previous && previous.incidentId !== auth.incidentId) {
+          socket.leave(INCIDENT_ROOM(previous.incidentId));
+        }
+        socket.join(INCIDENT_ROOM(record.incident.id));
+        socket.data.incidentAuth = auth;
+        incidents.presence(auth, 'connected');
+        socket.emit(INCIDENT_EVENTS.STATE, incidents.snapshot(record.incident.id));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    onIncidentLeave: (socket) => {
+      const auth = socket.data.incidentAuth as IncidentAuth | undefined;
+      if (!auth) return;
+      socket.leave(INCIDENT_ROOM(auth.incidentId));
+      socket.data.incidentAuth = undefined;
+      try {
+        incidents.presence(auth, 'disconnected');
+      } catch {}
+    },
+    onIncidentHeartbeat: (socket) => {
+      const auth = socket.data.incidentAuth as IncidentAuth | undefined;
+      if (!auth) return;
+      try {
+        incidents.heartbeat(auth);
+      } catch {}
+    },
+    onIncidentDisconnect: (socket) => {
+      const auth = socket.data.incidentAuth as IncidentAuth | undefined;
+      if (!auth) return;
+      try {
+        incidents.presence(auth, 'disconnected');
+      } catch {}
+    },
   });
 
   const video = new VideoController({
@@ -92,10 +141,14 @@ export function createApp(opts: AppOptions) {
   });
 
   app.use('/api/control', controlRouter(sim, video, faults));
+  app.use('/api', incidentRouter(incidents));
+
+  const simulationTicker = setInterval(() => incidents.tick(), 2000);
+  simulationTicker.unref();
 
   app.get('/dashboard', (_req, res) => res.sendFile(join(publicDir, 'dashboard.html')));
   app.use('/dashboard', express.static(publicDir));
   app.get('/', (_req, res) => res.redirect('/dashboard'));
 
-  return { app, httpServer, io: hub.io, publish: hub.publish, sim, video, retained, faults };
+  return { app, httpServer, io: hub.io, publish: hub.publish, sim, video, retained, faults, incidents, simulationTicker };
 }

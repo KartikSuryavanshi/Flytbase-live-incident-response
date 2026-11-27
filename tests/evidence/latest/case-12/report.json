@@ -1,0 +1,148 @@
+{
+  "phase": "case-12-56a1e021",
+  "incidentId": "56a1e021-ff61-4f7d-b033-cca619e95c1d",
+  "startedAt": "2026-11-27T12:32:49.716Z",
+  "checks": [
+    {
+      "name": "shell_live_socket_and_fleet",
+      "status": "pass",
+      "detail": {
+        "drones": 4,
+        "participants": 2
+      }
+    },
+    {
+      "name": "chat_delivery_and_history",
+      "status": "pass",
+      "detail": "case-12-56a1e021-chat"
+    },
+    {
+      "name": "drone_request_workflow",
+      "status": "pass",
+      "detail": "06a9a2d3-a3f4-4dd3-8e04-7d48f4e383e0"
+    },
+    {
+      "name": "marker_socket_fanout",
+      "status": "pass",
+      "detail": "0da26cbe-fe24-4506-9d9d-e2d62d408c3d"
+    },
+    {
+      "name": "message_socket_fanout",
+      "status": "pass",
+      "detail": "case-12-56a1e021 socket fanout"
+    },
+    {
+      "name": "participant_roster_integrity",
+      "status": "pass",
+      "detail": 2
+    },
+    {
+      "name": "presence_heartbeat_updates_last_seen",
+      "status": "pass",
+      "detail": 1758
+    },
+    {
+      "name": "event_attribution",
+      "status": "pass",
+      "detail": 10
+    },
+    {
+      "name": "map_coordinate_integrity",
+      "status": "pass",
+      "detail": {
+        "latitude": 18.5613,
+        "longitude": 73.6944,
+        "radius": 400,
+        "label": "Incident Response Test Site",
+        "updatedAt": 1795782769210,
+        "actorId": "ef618115-c291-461b-88e7-fe6365f2958f"
+      }
+    },
+    {
+      "name": "video_feed_matches_selection",
+      "status": "pass",
+      "detail": "drone-1"
+    },
+    {
+      "name": "selection_response_under_budget",
+      "status": "pass",
+      "detail": 2695
+    },
+    {
+      "name": "telemetry_fields_are_discoverable",
+      "status": "pass",
+      "detail": "diagnostic_pulse rendered"
+    },
+    {
+      "name": "freshness_survives_telemetry_pause",
+      "status": "pass",
+      "detail": "stale then live"
+    },
+    {
+      "name": "urgent_acknowledgement_is_recorded",
+      "status": "fail",
+      "detail": "acknowledgement missing from record"
+    },
+    {
+      "name": "mobile_layout_has_no_overflow",
+      "status": "pass",
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "shellLeft": 0,
+        "shellRight": 390
+      }
+    },
+    {
+      "name": "recovery_after_socket_kick",
+      "status": "pass",
+      "detail": "case-12-56a1e021 after kick"
+    },
+    {
+      "name": "weak_network_fault_degrades_and_recovers",
+      "status": "pass",
+      "detail": "delayed then live"
+    },
+    {
+      "name": "accessibility_controls_have_names",
+      "status": "pass",
+      "detail": {
+        "total": 30,
+        "unnamed": []
+      }
+    },
+    {
+      "name": "security_access_boundaries",
+      "status": "pass",
+      "detail": {
+        "wrongKey": 403,
+        "wrongParticipant": 403,
+        "review": 200
+      }
+    },
+    {
+      "name": "long_running_snapshot_consistency",
+      "status": "pass",
+      "detail": {
+        "events": 19,
+        "seq": 19
+      }
+    },
+    {
+      "name": "closed_record_is_read_only_and_ordered",
+      "status": "pass",
+      "detail": {
+        "events": 20,
+        "last": 20
+      }
+    },
+    {
+      "name": "no_browser_errors",
+      "status": "pass",
+      "detail": "none"
+    }
+  ],
+  "pageErrors": [],
+  "finishedAt": "2026-11-27T12:33:35.763Z",
+  "passed": false
+}

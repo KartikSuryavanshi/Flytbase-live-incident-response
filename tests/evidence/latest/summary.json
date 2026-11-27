@@ -1,0 +1,236 @@
+{
+  "startedAt": "2026-11-27T12:20:36.914Z",
+  "apiUrl": "http://localhost:4000",
+  "appUrl": "http://localhost:5174",
+  "evidenceDir": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest",
+  "blindObserver": "tests/observe.mjs",
+  "coverage": {
+    "level1": [
+      "shell_live_socket_and_fleet",
+      "chat_delivery_and_history",
+      "drone_request_workflow",
+      "mobile_layout_has_no_overflow",
+      "closed_record_is_read_only_and_ordered"
+    ],
+    "level2": [
+      "shell_live_socket_and_fleet",
+      "event_attribution",
+      "map_coordinate_integrity",
+      "marker_socket_fanout",
+      "video_feed_matches_selection",
+      "telemetry_fields_are_discoverable"
+    ],
+    "level3": [
+      "presence_heartbeat_updates_last_seen",
+      "freshness_survives_telemetry_pause",
+      "recovery_after_socket_kick",
+      "weak_network_fault_degrades_and_recovers",
+      "long_running_snapshot_consistency"
+    ],
+    "mobile": [
+      "mobile_layout_has_no_overflow"
+    ],
+    "weakNetwork": [
+      "recovery_after_socket_kick",
+      "weak_network_fault_degrades_and_recovers"
+    ],
+    "security": [
+      "security_access_boundaries",
+      "participant_roster_integrity"
+    ],
+    "accessibility": [
+      "accessibility_controls_have_names"
+    ],
+    "performance": [
+      "selection_response_under_budget"
+    ],
+    "longRunning": [
+      "long_running_snapshot_consistency"
+    ]
+  },
+  "controlPanel": {
+    "buttons": 13,
+    "toggle": "ok"
+  },
+  "cases": [
+    {
+      "label": "baseline",
+      "injection": null,
+      "incidentId": "fc918839-97d2-4c5b-8efa-4aa884656174",
+      "observerExit": 0,
+      "primaryCheck": null,
+      "expectedDetection": true,
+      "failures": [],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/baseline/report.json"
+    },
+    {
+      "label": "case-01",
+      "injection": "duplicateJoin",
+      "incidentId": "31ba1199-3922-4c2c-b2e3-ba00ac5a110d",
+      "observerExit": 0,
+      "primaryCheck": "participant_roster_integrity",
+      "expectedDetection": true,
+      "failures": [
+        "participant_roster_integrity"
+      ],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/case-01/report.json"
+    },
+    {
+      "label": "case-02",
+      "injection": "markerDelay",
+      "incidentId": "0efe5818-0640-4c1e-8a21-da23beb11ecc",
+      "observerExit": 0,
+      "primaryCheck": "marker_socket_fanout",
+      "expectedDetection": true,
+      "failures": [
+        "marker_socket_fanout"
+      ],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/case-02/report.json"
+    },
+    {
+      "label": "case-03",
+      "injection": "messageDrop",
+      "incidentId": "568dd8ca-f705-462b-946e-7bfd186b40cc",
+      "observerExit": 0,
+      "primaryCheck": "message_socket_fanout",
+      "expectedDetection": true,
+      "failures": [
+        "chat_delivery_and_history",
+        "message_socket_fanout",
+        "urgent_acknowledgement_is_recorded",
+        "recovery_after_socket_kick"
+      ],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/case-03/report.json"
+    },
+    {
+      "label": "case-04",
+      "injection": "wrongAttribution",
+      "incidentId": "0810c3a7-9b43-4ab0-b16b-420d6f588f86",
+      "observerExit": 0,
+      "primaryCheck": "event_attribution",
+      "expectedDetection": true,
+      "failures": [
+        "event_attribution"
+      ],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/case-04/report.json"
+    },
+    {
+      "label": "case-05",
+      "injection": "silentParticipant",
+      "incidentId": "bc7370e9-2315-4e8b-a586-609a2a0b039d",
+      "observerExit": 0,
+      "primaryCheck": "presence_heartbeat_updates_last_seen",
+      "expectedDetection": true,
+      "failures": [
+        "presence_heartbeat_updates_last_seen",
+        "recovery_after_socket_kick"
+      ],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/case-05/report.json"
+    },
+    {
+      "label": "case-06",
+      "injection": "videoStale",
+      "incidentId": "03d67f89-f19b-4959-bc98-5b0bc5a15632",
+      "observerExit": 0,
+      "primaryCheck": "video_feed_matches_selection",
+      "expectedDetection": true,
+      "failures": [
+        "video_feed_matches_selection"
+      ],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/case-06/report.json"
+    },
+    {
+      "label": "case-07",
+      "injection": "freshnessMask",
+      "incidentId": "0946197f-8622-45ae-93ec-59f30875a01e",
+      "observerExit": 0,
+      "primaryCheck": "freshness_survives_telemetry_pause",
+      "expectedDetection": true,
+      "failures": [
+        "freshness_survives_telemetry_pause",
+        "weak_network_fault_degrades_and_recovers"
+      ],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/case-07/report.json"
+    },
+    {
+      "label": "case-08",
+      "injection": "mapWrongPosition",
+      "incidentId": "87961496-675a-42fb-b9c1-f3bd599a0dfe",
+      "observerExit": 0,
+      "primaryCheck": "map_coordinate_integrity",
+      "expectedDetection": true,
+      "failures": [
+        "drone_request_workflow",
+        "marker_socket_fanout",
+        "message_socket_fanout",
+        "map_coordinate_integrity"
+      ],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/case-08/report.json"
+    },
+    {
+      "label": "case-09",
+      "injection": "telemetrySchemaCollapse",
+      "incidentId": "779ac39a-ef0f-45e0-bdcc-c1faff39ad2d",
+      "observerExit": 0,
+      "primaryCheck": "telemetry_fields_are_discoverable",
+      "expectedDetection": true,
+      "failures": [
+        "chat_delivery_and_history",
+        "telemetry_fields_are_discoverable"
+      ],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/case-09/report.json"
+    },
+    {
+      "label": "case-10",
+      "injection": "historyOutOfOrder",
+      "incidentId": "c4c9c4e5-5a1e-41e4-a207-6068f3734839",
+      "observerExit": 0,
+      "primaryCheck": "closed_record_is_read_only_and_ordered",
+      "expectedDetection": true,
+      "failures": [
+        "freshness_survives_telemetry_pause",
+        "urgent_acknowledgement_is_recorded",
+        "closed_record_is_read_only_and_ordered"
+      ],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/case-10/report.json"
+    },
+    {
+      "label": "case-11",
+      "injection": "accessLeak",
+      "incidentId": "caf8c31f-50bf-4f77-a680-2ef9147e2b80",
+      "observerExit": 0,
+      "primaryCheck": "participant_roster_integrity",
+      "expectedDetection": true,
+      "failures": [
+        "participant_roster_integrity"
+      ],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/case-11/report.json"
+    },
+    {
+      "label": "case-12",
+      "injection": "ackLost",
+      "incidentId": "56a1e021-ff61-4f7d-b033-cca619e95c1d",
+      "observerExit": 0,
+      "primaryCheck": "urgent_acknowledgement_is_recorded",
+      "expectedDetection": true,
+      "failures": [
+        "urgent_acknowledgement_is_recorded"
+      ],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/case-12/report.json"
+    },
+    {
+      "label": "case-13",
+      "injection": "mobileLayoutBreak",
+      "incidentId": "bd09ffbc-0307-44d9-bf61-87d3675af632",
+      "observerExit": 0,
+      "primaryCheck": "mobile_layout_has_no_overflow",
+      "expectedDetection": true,
+      "failures": [
+        "mobile_layout_has_no_overflow"
+      ],
+      "report": "/Users/kartiksuryavanshi/Desktop/flytbase/tests/evidence/latest/case-13/report.json"
+    }
+  ],
+  "passed": true,
+  "finishedAt": "2026-11-27T12:34:25.140Z"
+}

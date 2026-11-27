@@ -1,7 +1,7 @@
 import type { Server as HttpServer } from 'node:http';
-import { Server } from 'socket.io';
-import { CLIENT_EVENTS, SIM_EVENTS } from '@cockpit/protocol';
-import type { Command, CommandAck, PublishMessage } from '@cockpit/protocol';
+import { Server, type Socket } from 'socket.io';
+import { CLIENT_EVENTS, INCIDENT_EVENTS, SIM_EVENTS } from '@cockpit/protocol';
+import type { Command, CommandAck, IncidentAuth, PublishMessage } from '@cockpit/protocol';
 import type { RetainedStore } from './retained.js';
 import type { FaultController } from '../control/faults.js';
 
@@ -13,6 +13,10 @@ export interface SocketDeps {
   onSimStatus: (connected: boolean) => void;
   /** Set after construction so the controller can kick sockets through the hub. */
   faults?: () => FaultController | undefined;
+  onIncidentJoin?: (socket: Socket, auth: IncidentAuth) => boolean;
+  onIncidentLeave?: (socket: Socket) => void;
+  onIncidentHeartbeat?: (socket: Socket) => void;
+  onIncidentDisconnect?: (socket: Socket) => void;
 }
 
 export interface SocketHub {
@@ -62,6 +66,23 @@ export function attachSocket(httpServer: HttpServer, deps: SocketDeps): SocketHu
       }
       reply(await deps.onCommand(cmd));
     });
+
+    socket.on(INCIDENT_EVENTS.JOIN, (auth: IncidentAuth | undefined, ack?: (a: CommandAck) => void) => {
+      const valid =
+        !!auth &&
+        typeof auth.incidentId === 'string' &&
+        auth.incidentId.length > 0 &&
+        typeof auth.participantId === 'string' &&
+        auth.participantId.length > 0 &&
+        typeof auth.accessKey === 'string' &&
+        auth.accessKey.length > 0;
+      const ok = valid && (deps.onIncidentJoin?.(socket, auth as IncidentAuth) ?? false);
+      ack?.({ ok, ...(ok ? {} : { error: 'not authorized for this incident' }) });
+    });
+
+    socket.on(INCIDENT_EVENTS.LEAVE, () => deps.onIncidentLeave?.(socket));
+    socket.on(INCIDENT_EVENTS.HEARTBEAT, () => deps.onIncidentHeartbeat?.(socket));
+    socket.on('disconnect', () => deps.onIncidentDisconnect?.(socket));
   });
 
   const sim = io.of('/sim');

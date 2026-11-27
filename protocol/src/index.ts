@@ -9,7 +9,8 @@ export type DroneAttribute =
   | 'battery'
   | 'flight_status'
   | 'alerts'
-  | 'video';
+  | 'video'
+  | 'diagnostic_pulse';
 
 export type DockAttribute = 'heartbeat' | 'dock';
 
@@ -23,6 +24,7 @@ export const DRONE_ATTRIBUTES: DroneAttribute[] = [
   'flight_status',
   'alerts',
   'video',
+  'diagnostic_pulse',
 ];
 
 export const DOCK_ATTRIBUTES: DockAttribute[] = ['heartbeat', 'dock'];
@@ -47,6 +49,11 @@ export interface HeartbeatPayload {
   connected: boolean;
   system_time: number;
   device_heartbeat_timestamp: number;
+}
+
+export interface DiagnosticPulsePayload {
+  value: number;
+  at: number;
 }
 
 export interface GlobalPositionPayload {
@@ -216,4 +223,221 @@ export interface ActiveFault {
   /** Epoch ms when it clears itself, or null when it stays until cleared. */
   until: number | null;
   value?: number;
+}
+
+export type IncidentStatus = 'active' | 'ended';
+export type ParticipantRole =
+  | 'owner'
+  | 'pilot'
+  | 'commander'
+  | 'field'
+  | 'remote'
+  | 'security'
+  | 'medical'
+  | 'utility'
+  | 'reviewer';
+export type PresenceStatus = 'joined' | 'connected' | 'disconnected' | 'left';
+export type FreshnessState = 'live' | 'delayed' | 'stale' | 'disconnected' | 'unavailable';
+
+export interface LatLng {
+  latitude: number;
+  longitude: number;
+}
+
+export interface ParticipantLocation extends LatLng {
+  accuracy?: number;
+  heading?: number;
+}
+
+export interface Participant {
+  id: string;
+  name: string;
+  role: ParticipantRole;
+  status: PresenceStatus;
+  color: string;
+  joinedAt: number;
+  lastSeen: number;
+  leftAt?: number;
+  location?: ParticipantLocation;
+  simulated?: boolean;
+}
+
+export interface IncidentLocation extends LatLng {
+  label: string;
+  radius: number;
+  updatedAt: number;
+  actorId: string;
+}
+
+export type IncidentEventType =
+  | 'incident.started'
+  | 'participant.joined'
+  | 'participant.left'
+  | 'presence.connected'
+  | 'presence.disconnected'
+  | 'participant.moved'
+  | 'incident.location'
+  | 'marker.created'
+  | 'marker.superseded'
+  | 'message.sent'
+  | 'drone.requested'
+  | 'drone.acknowledged'
+  | 'drone.completed'
+  | 'incident.ended';
+
+export interface IncidentEvent {
+  id: string;
+  seq: number;
+  type: IncidentEventType;
+  at: number;
+  actorId: string;
+  summary: string;
+  data?: Record<string, unknown>;
+}
+
+export type MarkerKind = 'point' | 'area' | 'route';
+
+export interface IncidentMarker {
+  id: string;
+  kind: MarkerKind;
+  label: string;
+  note?: string;
+  color: string;
+  coordinates: LatLng[];
+  actorId: string;
+  createdAt: number;
+  supersededAt?: number;
+}
+
+export type MessageScope = 'all' | 'direct' | 'group';
+
+export interface MessageAttachment {
+  name: string;
+  type: string;
+  dataUrl: string;
+}
+
+export interface IncidentMessage {
+  id: string;
+  at: number;
+  actorId: string;
+  text: string;
+  scope: MessageScope;
+  recipients: string[];
+  priority: 'routine' | 'urgent';
+  context?: { kind: 'drone' | 'participant' | 'marker' | 'location'; id?: string; label: string };
+  attachment?: MessageAttachment;
+  acknowledgedBy: string[];
+}
+
+export type DroneRequestStatus = 'open' | 'acknowledged' | 'completed';
+
+export interface DroneRequest {
+  id: string;
+  at: number;
+  actorId: string;
+  text: string;
+  droneId?: string;
+  location?: LatLng;
+  status: DroneRequestStatus;
+  acknowledgedBy?: string;
+  completedAt?: number;
+}
+
+export interface Incident {
+  id: string;
+  code: string;
+  reviewKey: string;
+  title: string;
+  site: string;
+  status: IncidentStatus;
+  startedAt: number;
+  endedAt?: number;
+  ownerId: string;
+  location: IncidentLocation;
+}
+
+export interface IncidentSnapshot {
+  incident: Incident;
+  participants: Participant[];
+  markers: IncidentMarker[];
+  messages: IncidentMessage[];
+  requests: DroneRequest[];
+  events: IncidentEvent[];
+}
+
+export interface CreateIncidentRequest {
+  title: string;
+  site?: string;
+  ownerName: string;
+  role?: ParticipantRole;
+  latitude?: number;
+  longitude?: number;
+  radius?: number;
+}
+
+export interface JoinIncidentRequest {
+  code: string;
+  name: string;
+  role?: ParticipantRole;
+  /** Returning participants keep the same identity across reloads. */
+  participantId?: string;
+}
+
+export interface JoinIncidentResult {
+  incidentId: string;
+  participantId: string;
+  accessKey: string;
+  snapshot: IncidentSnapshot;
+}
+
+export interface IncidentAuth {
+  incidentId: string;
+  participantId: string;
+  accessKey: string;
+}
+
+export const INCIDENT_EVENTS = {
+  JOIN: 'incident:join',
+  LEAVE: 'incident:leave',
+  STATE: 'incident:state',
+  HEARTBEAT: 'incident:heartbeat',
+} as const;
+
+export const INCIDENT_ROOM = (incidentId: string) => `incident:${incidentId}`;
+
+export type ProductBug =
+  | 'duplicateJoin'
+  | 'markerDelay'
+  | 'messageDrop'
+  | 'wrongAttribution'
+  | 'silentParticipant'
+  | 'videoStale'
+  | 'freshnessMask'
+  | 'mapWrongPosition'
+  | 'telemetrySchemaCollapse'
+  | 'historyOutOfOrder'
+  | 'accessLeak'
+  | 'ackLost'
+  | 'mobileLayoutBreak';
+
+export const PRODUCT_BUGS: ProductBug[] = [
+  'duplicateJoin',
+  'markerDelay',
+  'messageDrop',
+  'wrongAttribution',
+  'silentParticipant',
+  'videoStale',
+  'freshnessMask',
+  'mapWrongPosition',
+  'telemetrySchemaCollapse',
+  'historyOutOfOrder',
+  'accessLeak',
+  'ackLost',
+  'mobileLayoutBreak',
+];
+
+export interface DebugBugRequest {
+  name: ProductBug;
+  enabled: boolean;
 }

@@ -1,21 +1,27 @@
-# FlytBase Cockpit
+# FlytBase Incident Response
 
-A small drone cockpit that runs on your laptop with one command. It has a live
-map with docks and drones, a telemetry panel, a video feed, and a simulator that
-produces all of the data. You build your feature on top of it.
+A drone cockpit plus a live incident response product that runs on your laptop
+with one command. Start an incident, share a code, bring responders into one
+shared map, mark places, chat, request drone views, and keep a read-only review
+record.
 
 Everything runs in Docker. You do not need Node, npm or any account or API key.
 
-Two pages:
+Four pages:
 
 | URL | Page | Use it for |
 |---|---|---|
-| http://localhost:4010 | **Cockpit** | The app you extend. Map, telemetry, video. |
-| http://localhost:4000/dashboard | **Control panel** | Add drones, take off, land, video on/off. Faults are tucked away at the bottom. |
+| http://localhost:4010 | **Incident response** | Start or join a live incident. |
+| http://localhost:4010/cockpit | **Cockpit** | Original map, telemetry and video view. |
+| http://localhost:4010/review/... | **Review record** | Read-only incident history after close. |
+| http://localhost:4000/dashboard | **Control panel** | Drones, video, faults and injected product bugs. |
 
-This page gets you running and through your first change. The control API,
-fault injection and socket protocol are in [docs/reference.md](docs/reference.md).
-If you are an AI coding agent, also read [AGENTS.md](AGENTS.md).
+The two-page design note is [docs/DESIGN.pdf](docs/DESIGN.pdf) (source:
+[docs/DESIGN.md](docs/DESIGN.md)), a recorded demo is
+[docs/demo.mp4](docs/demo.mp4), and the incident API, product bugs, fault
+injection, socket protocol and QA harness are in
+[docs/reference.md](docs/reference.md). If you are an AI coding agent, also read
+[AGENTS.md](AGENTS.md).
 
 ---
 
@@ -134,6 +140,36 @@ docker compose -f docker-compose.yml up --build   # production-style images (sta
 docker compose down                          # stop everything
 ```
 
+## Testing this solution
+
+With the app running, these commands verify the product end to end:
+
+```bash
+npm run typecheck
+npm test
+APP_URL=http://localhost:4010 npm run test:browser
+```
+
+Use `APP_URL=http://localhost:5173` in Node dev mode (or the actual dev port if
+5173 is busy). `npm run test:browser` is the requirement-driven harness: it runs
+a healthy baseline of 22 checks plus one case for each of the 13 injected product
+bugs, using a blind observer that never sees the active bug name or debug API.
+Checks include mobile, weak network, security, accessibility, performance and
+long-running consistency. Evidence is written to `tests/evidence/latest/`. Use
+`ONLY=baseline` to rerun one case,
+`npm run test:browser:legacy` for the older smoke test, and override
+`CHROME_PATH` if Chrome is installed elsewhere. `npm run demo:record` regenerates
+the raw screen recording; final narration is recorded by a human.
+
+Bugs can be toggled from the control panel or with:
+
+```bash
+curl -X POST localhost:4000/api/incidents/debug/bug \
+  -H 'content-type: application/json' \
+  -d '{"name":"videoStale","enabled":true}'
+curl -X DELETE localhost:4000/api/incidents/debug/bug
+```
+
 ## 6. What is in the repo
 
 ```
@@ -144,7 +180,11 @@ flytbase-ahc-swe-qa-hackathon/
 ├── simulator/      Drone and dock state machines. Publishes telemetry to the backend.
 ├── video/          MediaMTX. Streams one of four bundled clips per drone over WebRTC (WHEP) on :8889.
 ├── protocol/       TypeScript types shared by all of the above: topics, payloads, commands.
-├── docs/reference.md  Control API, faults, socket protocol, where to add things.
+├── tests/          Blind QA harness, browser smoke test and demo recorder (playwright-core).
+├── docs/DESIGN.pdf Two-page design and QA note.
+├── docs/DESIGN.md  Source for the design note.
+├── docs/demo.mp4   Recorded product walkthrough.
+├── docs/reference.md  Incident/control APIs, bugs, faults, socket protocol, QA harness.
 ├── docker-compose.yml
 └── .env.example    Every setting, with its default.
 ```

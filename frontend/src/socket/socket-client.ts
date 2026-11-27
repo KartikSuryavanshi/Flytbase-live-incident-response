@@ -1,5 +1,6 @@
 import { io, type Socket } from 'socket.io-client';
-import { CLIENT_EVENTS } from '@cockpit/protocol';
+import { CLIENT_EVENTS, INCIDENT_EVENTS } from '@cockpit/protocol';
+import type { CommandAck, IncidentAuth, IncidentSnapshot } from '@cockpit/protocol';
 
 export type SocketStatus = 'disconnected' | 'connecting' | 'connected' | 'reconnecting';
 
@@ -13,7 +14,9 @@ export class SocketClient {
 
   private socket: Socket | null = null;
   private handlers = new Map<string, Set<Handler>>();
+  private subscribedTopics = new Set<string>();
   private statusListeners = new Set<(s: SocketStatus) => void>();
+  private incidentAuths = new Map<string, IncidentAuth>();
 
   connect(url: string, orgId: string): void {
     if (this.socket) this.disconnect();
@@ -28,8 +31,11 @@ export class SocketClient {
 
     socket.on('connect', () => {
       this.setStatus('connected');
-      for (const topic of this.handlers.keys()) {
+      for (const topic of this.subscribedTopics) {
         socket.emit(CLIENT_EVENTS.SUBSCRIBE, { topic });
+      }
+      for (const auth of this.incidentAuths.values()) {
+        socket.emit(INCIDENT_EVENTS.JOIN, auth);
       }
     });
 
@@ -73,7 +79,46 @@ export class SocketClient {
       this.socket.disconnect();
       this.socket = null;
     }
+    this.incidentAuths.clear();
+    this.subscribedTopics.clear();
     this.setStatus('disconnected');
+  }
+
+  listen(event: string, handler: Handler): () => void {
+    let set = this.handlers.get(event);
+    if (!set) {
+      set = new Set();
+      this.handlers.set(event, set);
+    }
+    set.add(handler);
+    return () => {
+      const current = this.handlers.get(event);
+      if (!current) return;
+      current.delete(handler);
+      if (current.size === 0) this.handlers.delete(event);
+    };
+  }
+
+  joinIncident(auth: IncidentAuth, handler: (snapshot: IncidentSnapshot) => void): () => void {
+    this.incidentAuths.set(auth.incidentId, auth);
+    const off = this.listen(INCIDENT_EVENTS.STATE, (payload) => handler(payload as IncidentSnapshot));
+    if (this.socket?.connected) {
+      this.socket.emit(INCIDENT_EVENTS.JOIN, auth, (ack: CommandAck) => {
+        if (!ack.ok) this.setStatus('reconnecting');
+      });
+    }
+    return () => {
+      off();
+      this.incidentAuths.delete(auth.incidentId);
+      if (this.socket?.connected) this.socket.emit(INCIDENT_EVENTS.LEAVE, { incidentId: auth.incidentId });
+    };
+  }
+
+  heartbeatIncidents(): void {
+    if (!this.socket?.connected) return;
+    for (const auth of this.incidentAuths.values()) {
+      this.socket.emit(INCIDENT_EVENTS.HEARTBEAT, auth);
+    }
   }
 
   onStatus(cb: (s: SocketStatus) => void): () => void {
@@ -89,6 +134,7 @@ export class SocketClient {
     if (!set) {
       set = new Set();
       this.handlers.set(topic, set);
+      this.subscribedTopics.add(topic);
       if (this.socket?.connected) this.socket.emit(CLIENT_EVENTS.SUBSCRIBE, { topic });
     }
     set.add(handler);
@@ -98,6 +144,7 @@ export class SocketClient {
       current.delete(handler);
       if (current.size === 0) {
         this.handlers.delete(topic);
+        this.subscribedTopics.delete(topic);
         if (this.socket?.connected) this.socket.emit(CLIENT_EVENTS.UNSUBSCRIBE, { topic });
       }
     };
