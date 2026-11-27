@@ -23,6 +23,12 @@ injection, socket protocol and QA harness are in
 [docs/reference.md](docs/reference.md). If you are an AI coding agent, also read
 [AGENTS.md](AGENTS.md).
 
+## Demo
+
+<video src="docs/demo.mp4" poster="tests/evidence/latest/baseline/baseline-fc918839-owner.png" controls playsinline width="100%"></video>
+
+[Open the demo video](docs/demo.mp4) · [Recording script](docs/DEMO_SCRIPT.md)
+
 ---
 
 ## 1. Prerequisites
